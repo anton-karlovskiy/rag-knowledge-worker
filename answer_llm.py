@@ -98,7 +98,28 @@ def rerank(question: str, chunks: list[RetrievedChunk]) -> list[RetrievedChunk]:
     ]
     response = completion(model=MODEL, messages=messages, response_format=RankOrder)
     ranked_ids = RankOrder.model_validate_json(response.choices[0].message.content).order
-    return [chunks[chunk_id - 1] for chunk_id in ranked_ids]
+    return order_chunks(chunks, ranked_ids)
+
+
+def order_chunks(
+    chunks: list[RetrievedChunk], ranked_ids: list[int]
+) -> list[RetrievedChunk]:
+    """Order chunks by the LLM's ranked ids, defensively.
+
+    Ids that are out of range or repeated are ignored, and any chunks
+    the model omitted keep their retrieval order at the end, so the
+    result always contains every chunk exactly once.
+    """
+    seen: set[int] = set()
+    ordered: list[RetrievedChunk] = []
+    for chunk_id in ranked_ids:
+        if 1 <= chunk_id <= len(chunks) and chunk_id not in seen:
+            seen.add(chunk_id)
+            ordered.append(chunks[chunk_id - 1])
+    ordered.extend(
+        chunk for index, chunk in enumerate(chunks, start=1) if index not in seen
+    )
+    return ordered
 
 
 @llm_retry
