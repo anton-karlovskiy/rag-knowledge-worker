@@ -29,13 +29,13 @@ class AnswerEval(BaseModel):
     feedback: str = Field(
         description="Concise feedback on the answer quality, comparing it to the reference answer and evaluating based on the retrieved context"
     )
-    accuracy: float = Field(
+    accuracy: float = Field(ge=1, le=5,
         description="How factually correct is the answer compared to the reference answer? 1 (wrong) to 5 (ideal)."
     )
-    completeness: float = Field(
+    completeness: float = Field(ge=1, le=5,
         description="How complete is the answer in addressing all aspects of the question? 1 (very poor) to 5 (ideal)."
     )
-    relevance: float = Field(
+    relevance: float = Field(ge=1, le=5,
         description="How relevant is the answer to the specific question asked? 1 (very poor) to 5 (ideal)."
     )
 
