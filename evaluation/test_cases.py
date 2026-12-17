@@ -12,10 +12,10 @@ class TestCase(BaseModel):
     category: str = Field(description="Question category (e.g., direct_fact, spanning, temporal)")
 
 
-def load_test_cases() -> list[TestCase]:
+def load_test_cases(path=TEST_CASES_PATH) -> list[TestCase]:
     test_cases = []
-    with open(TEST_CASES_PATH, "r", encoding="utf-8") as file_handle:
+    with open(path, "r", encoding="utf-8") as file_handle:
         for line in file_handle:
-            test_case_data = json.loads(line.strip())
-            test_cases.append(TestCase(**test_case_data))
+            test_case_data = json.loads(line.strip()) if line.strip() else None
+            test_cases.append(TestCase(**test_case_data)) if test_case_data else None
     return test_cases
