@@ -25,8 +25,8 @@ def test_answer_eval_accepts_scale_boundaries():
 def test_load_test_cases_skips_blank_lines(tmp_path):
     path = tmp_path / "cases.jsonl"
     rows = [
-        {"question": "first", "expected_answer": "one", "expected_keywords": ["one"]},
-        {"question": "second", "expected_answer": "two", "expected_keywords": ["two"]},
+        {"question": "first", "expected_answer": "one", "expected_keywords": ["one"], "category": "general"},
+        {"question": "second", "expected_answer": "two", "expected_keywords": ["two"], "category": "general"},
     ]
     path.write_text(json.dumps(rows[0]) + "\n\n  \n" + json.dumps(rows[1]) + "\n", encoding="utf-8")
     cases = load_test_cases(path)
